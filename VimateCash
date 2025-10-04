@@ -1,0 +1,3310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VimateCash - Aplikasi Penghasil Uang</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <!-- CryptoJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #6f42c1;
+            --secondary: #20c997;
+            --youtube-red: #FF0000;
+            --light-bg: #f8f9fa;
+            --dark-bg: #212529;
+            --card-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        /* === EFEK LATAR BELAKANG ANIMASI === */
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 70px;
+            /* Latar belakang gradien animasi */
+            background: linear-gradient(-45deg, #6f42c1, #8c68cd, #20c997, #63e2b7);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+        }
+
+        #auth-container, #main-app-container {
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        #auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        /* Efek Visual untuk Brand */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary) 20%, var(--youtube-red) 40%, var(--youtube-red) 60%, var(--primary) 80%);
+            background-size: 200% auto;
+            color: transparent;
+            background-clip: text;
+            -webkit-background-clip: text;
+            animation: shimmer 5s linear infinite;
+        }
+
+        .navbar .brand-title {
+            font-size: 1.5rem;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.95); /* Sedikit transparan agar lebih menyatu */
+            backdrop-filter: blur(5px);
+        }
+        
+        .card-header {
+            background-color: rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            font-weight: 600;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary), #8c68cd);
+            color: white;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-success {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: #6c757d;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-icon {
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .count-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .vip-badge {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .progress {
+            height: 8px;
+            margin: 10px 0;
+        }
+        
+        .package-card {
+            transition: transform 0.2s;
+        }
+        
+        .package-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .bank-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--light-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .countdown {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .table {
+            vertical-align: middle;
+        }
+        .list-group-item {
+            background-color: transparent;
+            border: none;
+            padding: 0.75rem 0;
+        }
+        .list-group-item span {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .withdrawal-tips ul {
+            padding-left: 1.2rem;
+            font-size: 0.85rem;
+        }
+        .mission-thumbnail {
+            position: relative;
+            cursor: pointer;
+        }
+        .mission-thumbnail img {
+            border-radius: 8px;
+        }
+        .mission-thumbnail .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        
+        /* Loading Overlay */
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        /* Skip Link for Accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #4285f4;
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.3s;
+        }
+        
+        .skip-link:focus {
+            top: 0;
+        }
+        
+        /* Quick Amount Buttons */
+        .quick-amount {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .amount-btn {
+            flex: 1 0 calc(33.333% - 10px);
+            min-width: 100px;
+        }
+        
+        /* Pagination Styling */
+        .pagination {
+            margin-top: 20px;
+        }
+        
+        /* Verification Code Display */
+        .verification-code-display {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .verification-code-display .code {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            letter-spacing: 5px;
+            margin: 10px 0;
+        }
+        
+        /* Register Steps */
+        .register-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .register-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+        
+        .register-step:not(:last-child):after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #dee2e6;
+            z-index: 1;
+        }
+        
+        .register-step-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #dee2e6;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .register-step.active .register-step-circle {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .register-step.completed .register-step-circle {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .register-step.completed:not(:last-child):after {
+            background-color: var(--secondary);
+        }
+        
+        .register-step.active:not(:last-child):after {
+            background-color: var(--primary);
+        }
+        
+        .register-step-title {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .register-step.active .register-step-title,
+        .register-step.completed .register-step-title {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        /* Register Sections */
+        .register-section {
+            display: none;
+        }
+        
+        .register-section.active {
+            display: block;
+        }
+        
+        /* Video Watch Page */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .watch-timer {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        
+        /* Payment Proof */
+        .payment-proof-container {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .payment-proof-container img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        /* Status Badge */
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .status-pending {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .status-completed {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .status-rejected {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        /* Mission Card Styles */
+        .mission-card {
+            transition: all 0.3s ease;
+        }
+        
+        .mission-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .mission-card.border-success {
+            border-width: 2px;
+        }
+        
+        .mission-card.border-primary {
+            border-width: 2px;
+        }
+        
+        /* Live Chat Styles */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 200px);
+            max-height: 600px;
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-message.sent {
+            align-items: flex-end;
+        }
+        
+        .chat-message.received {
+            align-items: flex-start;
+        }
+        
+        .chat-bubble {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+        
+        .chat-message.sent .chat-bubble {
+            background-color: var(--primary);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .chat-message.received .chat-bubble {
+            background-color: #e9ecef;
+            color: #212529;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .chat-time {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex-grow: 1;
+            border-radius: 20px;
+            border: 1px solid #ced4da;
+            padding: 10px 15px;
+        }
+        
+        .chat-send-btn {
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .chat-bubble {
+                max-width: 85%;
+            }
+        }
+        
+        /* Enhanced Video Modal */
+        .video-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .video-modal-content {
+            width: 90%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .video-modal-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .video-modal-body {
+            padding: 0;
+        }
+        
+        .video-modal-footer {
+            padding: 20px;
+            background-color: #f8f9fa;
+            text-align: center;
+        }
+        
+        .close-video-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .video-progress-container {
+            margin: 15px 0;
+        }
+        
+        .video-progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .video-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 1s linear;
+        }
+        
+        .video-timer {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 15px 0;
+        }
+        
+        .video-status {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+        
+        .claim-button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .claim-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .claim-button:not(:disabled):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* Admin Notification Styles */
+        .admin-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 350px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Maintenance Mode Styles */
+        .maintenance-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #6f42c1, #8c68cd, #20c997, #63e2b7);
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+        }
+        
+        .maintenance-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+        }
+        
+        .maintenance-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Skip Link for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Authentication Container -->
+    <div id="auth-container">
+        <div class="col-12 col-md-6 col-lg-4">
+            <!-- Login Section -->
+            <div id="login-section">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <h3 class="fw-bold">Selamat Datang</h3>
+                            <p class="text-muted">Silakan login untuk melanjutkan</p>
+                        </div>
+                        <form aria-label="Formulir Login">
+                            <div class="mb-3">
+                                <label for="loginEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="loginEmail" placeholder="email@contoh.com" aria-required="true">
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="loginPassword" placeholder="******" aria-required="true">
+                            </div>
+                            <div class="d-grid mt-4">
+                                <button type="button" class="btn btn-primary" onclick="handleLogin()" aria-label="Login ke akun VimateCash">Login</button>
+                            </div>
+                        </form>
+                        <p class="text-center small mt-3">
+                            Belum punya akun? <a href="#" onclick="showAuthSection('register-section')">Daftar di sini</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Section -->
+            <div id="register-section" class="d-none">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <h1 class="brand-title mb-2">
+                                <i class="fab fa-youtube me-2" style="color:var(--youtube-red);"></i>VimateCash
+                            </h1>
+                            <p class="text-muted">Buat akun baru Anda</p>
+                        </div>
+                        
+                        <!-- Register Steps -->
+                        <div class="register-steps">
+                            <div class="register-step active" id="step1">
+                                <div class="register-step-circle">1</div>
+                                <div class="register-step-title">Data Diri</div>
+                            </div>
+                            <div class="register-step" id="step2">
+                                <div class="register-step-circle">2</div>
+                                <div class="register-step-title">Verifikasi</div>
+                            </div>
+                            <div class="register-step" id="step3">
+                                <div class="register-step-circle">3</div>
+                                <div class="register-step-title">Selesai</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 1: Personal Data -->
+                        <div id="register-step1" class="register-section active">
+                            <form aria-label="Formulir Registrasi - Data Diri">
+                                <div class="mb-3">
+                                    <label for="registerName" class="form-label">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="registerName" placeholder="Nama Anda" aria-required="true">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="registerEmail" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="registerEmail" placeholder="email@contoh.com" aria-required="true">
+                                </div>
+                                 <div class="mb-3">
+                                    <label for="registerPhone" class="form-label">Nomor Telepon</label>
+                                    <input type="tel" class="form-control" id="registerPhone" placeholder="08xxxxxxxxxx" aria-required="true">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="registerPassword" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="registerPassword" placeholder="Minimal 6 karakter" aria-required="true">
+                                    <div id="passwordHelp" class="form-text">Password minimal 6 karakter dan harus mengandung huruf dan angka.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="registerConfirmPassword" class="form-label">Konfirmasi Password</label>
+                                    <input type="password" class="form-control" id="registerConfirmPassword" placeholder="Ulangi password" aria-required="true">
+                                </div>
+                                <div class="d-grid mt-4">
+                                    <button type="button" class="btn btn-primary" onclick="goToRegisterStep(2)">Lanjutkan</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Step 2: Verification -->
+                        <div id="register-step2" class="register-section">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Demo Mode:</strong> Kode verifikasi ditampilkan di bawah ini. 
+                                Dalam aplikasi nyata, kode akan dikirim ke email Anda.
+                            </div>
+                            
+                            <div class="verification-code-display">
+                                <p class="text-muted mb-1">Kode Verifikasi Anda:</p>
+                                <div class="code" id="displayedVerificationCode">------</div>
+                                <small class="text-muted">Masukkan kode ini di kolom di bawah</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="verificationCode" class="form-label">Masukkan Kode Verifikasi</label>
+                                <input type="text" class="form-control form-control-lg text-center" id="verificationCode" 
+                                       placeholder="Masukkan 6 digit kode" maxlength="6" aria-required="true">
+                                <div class="form-text">Masukkan kode 6 digit yang ditampilkan di atas</div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-primary" onclick="goToRegisterStep(3)">Verifikasi</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="resendVerificationCode()">Kirim Ulang Kode</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="goToRegisterStep(1)">Kembali</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Complete -->
+                        <div id="register-step3" class="register-section">
+                            <div class="text-center py-4">
+                                <div class="mb-4">
+                                    <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                                </div>
+                                <h4 class="mb-3">Registrasi Berhasil!</h4>
+                                <p class="text-muted mb-4">Akun Anda telah berhasil dibuat dan diverifikasi. Silakan login untuk melanjutkan.</p>
+                                <div class="d-grid">
+                                    <button type="button" class="btn btn-primary" onclick="goToLogin()">Login Sekarang</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-center small mt-3">
+                            Sudah punya akun? <a href="#" onclick="showAuthSection('login-section')">Login di sini</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="main-app-container" class="d-none" style="opacity: 0;">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm" role="navigation" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand brand-title" href="#">
+                    <i class="fab fa-youtube me-2" style="color:var(--youtube-red);"></i>VimateCash
+                </a>
+                <div class="d-flex align-items-center">
+                    <span class="vip-badge me-2" id="vipStatusBadge">VIP 0</span>
+                    <span class="badge bg-primary">ID: 6712860256</span>
+                </div>
+            </div>
+        </nav>
+
+        <div id="main-content" class="container mt-4" role="main" aria-label="Main content">
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="d-none">
+                <div class="card balance-card">
+                    <div class="card-body text-center py-4">
+                        <h5 class="card-title">Saldo Akun</h5>
+                        <h2 class="card-text" id="mainBalance">Rp0</h2>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-6">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">Pendapatan Total</h6>
+                                <h4 id="totalEarnings">Rp0</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">Pendapatan Teman</h6>
+                                <h4>Rp0</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Terpisah -->
+                <div class="row" style="margin-top: -15px;">
+                    <div class="col-6">
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-primary" onclick="showSection('withdraw-section')" aria-label="Tarik saldo">
+                                <i class="fas fa-money-bill-wave me-1"></i> Tarik Saldo
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-grid">
+                            <a href="#" class="btn btn-success" onclick="showSection('deposit-section')" aria-label="Top up saldo">
+                                <i class="fas fa-wallet me-1"></i> Top Up
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">📋 Tabel Keanggotaan</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover text-center mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Keanggotaan</th>
+                                        <th>💰 Harga</th>
+                                        <th>🎬 Video / Hari</th>
+                                        <th>💰 Harian</th>
+                                        <th>📅 Masa Berlaku</th>
+                                        <th>📈 Total Keuntungan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="membershipTableBody">
+                                    <!-- Will be populated by syncWithAdmin -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Chat Section -->
+            <div id="chat-section" class="d-none">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Live Chat</h5>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="showSection('profile-section')">Kembali</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages">
+                                <!-- Chat messages will be loaded here -->
+                            </div>
+                            <div class="chat-input-container">
+                                <input type="text" class="form-control chat-input" id="chatInput" placeholder="Ketik pesan...">
+                                <button class="btn btn-primary chat-send-btn" onclick="sendChatMessage()">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdraw Section -->
+            <div id="withdraw-section" class="d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Tarik Dana</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center bg-light p-3 rounded mb-4">
+                            <h6 class="text-muted mb-1">Saldo Tersedia</h6>
+                            <h2 class="text-success fw-bold" id="withdrawalAvailableBalance">Rp0</h2>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="withdrawBank" class="form-label">Pilih Bank</label>
+                            <select class="form-select" id="withdrawBank" aria-required="true">
+                                <option selected disabled>Pilih Bank</option>
+                            </select>
+                            <a href="#" class="form-text text-decoration-none" onclick="showSection('bank-section')">
+                               <i class="fas fa-plus-circle me-1"></i> Tambah rekening bank
+                            </a>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="withdrawAmount" class="form-label">Jumlah Penarikan</label>
+                            <input type="number" class="form-control" id="withdrawAmount" placeholder="Min. Rp 30.000" aria-required="true">
+                        </div>
+
+                        <div id="withdrawalDetails" class="d-none small text-muted mb-4">
+                            <div class="d-flex justify-content-between">
+                                <span>Total Penarikan:</span>
+                                <span id="wdDetailTotal">Rp0</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Potongan Admin (10%):</span>
+                                <span id="wdDetailAdminFee">Rp0</span>
+                            </div>
+                            <hr class="my-1">
+                            <div class="d-flex justify-content-between fw-bold">
+                                <span>Total Diterima:</span>
+                                <span id="wdDetailNet" class="text-success">Rp0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button class="btn btn-primary" onclick="processWithdrawal()">Tarik Dana</button>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="withdrawal-tips text-muted">
+                            <h6>Kiat Penarikan</h6>
+                            <ul>
+                                <li>Pastikan rekening anda sudah benar.</li>
+                                <li>Kesalahan input No Rekening diluar tanggung jawab kami.</li>
+                                <li>Nama Rekening harus sesuai dengan No Rekening.</li>
+                                <li>Minimum penarikan Rp30.000.</li>
+                                <li>Akan dikenakan biaya admin sebesar 10% dari jumlah penarikan.</li>
+                                <li>Waktu proses setiap hari 1x24 Jam.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Account Section -->
+            <div id="bank-section" class="d-none">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Akun Bank</h5>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="showSection('profile-section')">Kembali</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <small>Tambahkan akun bank untuk melakukan penarikan</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="bankName" class="form-label">Nama Bank</label>
+                            <select class="form-select" id="bankName" aria-required="true">
+                                <option selected disabled>Pilih bank</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BNI">BNI</option>
+                                <option value="BRI">BRI</option>
+                                <option value="Mandiri">Mandiri</option>
+                                <option value="DANA">DANA</option>
+                                <option value="OVO">OVO</option>
+                                <option value="GoPay">GoPay</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="accountNumber" class="form-label">Nomor Rekening</label>
+                            <input type="text" class="form-control" id="accountNumber" placeholder="Masukkan nomor rekening" aria-required="true">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="accountName" class="form-label">Nama Pemegang Rekening</label>
+                            <input type="text" class="form-control" id="accountName" placeholder="Masukkan nama pemegang rekening" aria-required="true">
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="saveBankAccount()">Simpan Akun Bank</button>
+                        
+                        <div class="mt-4">
+                            <h6>Akun Bank Tersimpan</h6>
+                            <div id="savedBankAccountsList">
+                               <p class="text-muted text-center">Belum ada akun bank tersimpan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deposit Section -->
+            <div id="deposit-section" class="d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Setoran Saldo</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center bg-light p-3 rounded mb-4">
+                            <h6 class="text-muted mb-1">Saldo Isi Ulang</h6>
+                            <h2 class="text-primary fw-bold" id="depositAvailableBalance">Rp0</h2>
+                        </div>
+
+                        <h6 class="mb-3">Pilihan Cepat:</h6>
+                        <div class="quick-amount mb-4">
+                            <button class="btn btn-outline-primary amount-btn" onclick="setDepositAmount(50000)">50.000</button>
+                            <button class="btn btn-outline-primary amount-btn" onclick="setDepositAmount(100000)">100.000</button>
+                            <button class="btn btn-outline-primary amount-btn" onclick="setDepositAmount(500000)">500.000</button>
+                            <button class="btn btn-outline-primary amount-btn" onclick="setDepositAmount(1000000)">1.000.000</button>
+                            <button class="btn btn-outline-primary amount-btn" onclick="setDepositAmount(5000000)">5.000.000</button>
+                            <button class="btn btn-outline-primary amount-btn" onclick="setDepositAmount(10000000)">10.000.000</button>
+                        </div>
+
+                        <div class="alert alert-warning small">
+                            <strong>Kiat Isi Ulang:</strong> Setoran saldo minimal Rp. 50.000 dan maksimal Rp. 10.000.000
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="depositAmount" class="form-label">Jumlah Setoran</label>
+                            <input type="number" class="form-control" id="depositAmount" placeholder="Min. Rp 50.000, Max. Rp 10.000.000" aria-required="true">
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button class="btn btn-primary" onclick="confirmDeposit()">Konfirmasi</button>
+                        </div>
+                        
+                        <div id="deposit-confirmation" class="d-none mt-4">
+                            <div class="card">
+                                <div class="card-header text-center">
+                                    <h5 class="mb-0">Konfirmasi Setoran</h5>
+                                </div>
+                                <div class="card-body text-center">
+                                    <h3 class="fw-bold text-primary my-3" id="finalDepositAmount">Rp 50.644</h3>
+                                    <p class="small text-muted mb-0">Kode unik: <span id="uniqueCode">644</span></p>
+                                    <p class="small text-muted">Order ID: <span id="orderId" style="word-break: break-all;">...</span></p>
+                                    <p class="mt-3">Selesaikan pembayaran dalam waktu:</p>
+                                    <h4 class="countdown mb-3">14:50</h4>
+                                    <div class="my-4">
+                                        <p class="fw-bold mb-1">OFFICIAL QRIS PAYMENT</p>
+                                        <img id="qrisImage" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=placeholder" alt="QRIS Payment" class="img-fluid" style="max-width: 200px; border-radius: 8px;">
+                                        <p class="small text-muted mt-2">Scan QR code di atas</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="paymentProof" class="label fw-bold">Sertakan Bukti Pembayaran</label>
+                                        <input class="form-control" type="file" id="paymentProof" accept="image/*">
+                                    </div>
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-success" onclick="submitPayment()">Konfirmasi Pembayaran</button>
+                                        <button class="btn btn-outline-secondary" onclick="cancelDeposit()">Batalkan</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Proof Section -->
+            <div id="payment-proof-section" class="d-none">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Bukti Pembayaran</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="payment-proof-container">
+                            <h4 class="mb-3">Terima kasih! Pembayaran Anda sedang diproses</h4>
+                            <p class="text-muted mb-4">Berikut adalah bukti pembayaran yang telah Anda kirim:</p>
+                            
+                            <img id="submittedProofImage" src="" alt="Bukti Pembayaran" class="img-fluid mb-4">
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Informasi:</strong> Pembayaran Anda akan dikonfirmasi oleh admin dalam 1x24 jam. Saldo akan ditambahkan setelah konfirmasi.
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button class="btn btn-primary" onclick="showSection('dashboard-section')">Kembali ke Dashboard</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invite Section -->
+            <div id="invite-section" class="d-none">
+                 <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Manajemen Tim</h5>
+                         <button class="btn btn-sm btn-outline-secondary" onclick="showSection('profile-section')">Kembali</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title text-muted mb-3">Total Komisi Referral</h6>
+                                <div class="d-flex justify-content-between small mb-2"><span>Level A</span><span class="fw-bold">IDR 0.00</span></div>
+                                <div class="d-flex justify-content-between small mb-2"><span>Level B</span><span class="fw-bold">IDR 0.00</span></div>
+                                <div class="d-flex justify-content-between small"><span>Level C</span><span class="fw-bold">IDR 0.00</span></div>
+                                <hr>
+                                <div class="d-flex justify-content-between fw-bold fs-5"><span>Total:</span><span class="text-success">IDR 0.00</span></div>
+                            </div>
+                        </div>
+                        <ul class="nav nav-tabs nav-fill mb-3" id="teamTabs" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="level-a-tab" data-bs-toggle="tab" data-bs-target="#level-a-pane" type="button" role="tab">Level A</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="level-b-tab" data-bs-toggle="tab" data-bs-target="#level-b-pane" type="button" role="tab">Level B</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="level-c-tab" data-bs-toggle="tab" data-bs-target="#level-c-pane" type="button" role="tab">Level C</button></li>
+                        </ul>
+                        <div class="tab-content" id="teamTabsContent">
+                            <div class="tab-pane fade show active" id="level-a-pane" role="tabpanel"><div class="text-center p-4 text-muted border rounded"><p class="mb-2">Tidak ada anggota tim.</p></div></div>
+                            <div class="tab-pane fade" id="level-b-pane" role="tabpanel"><div class="text-center p-4 text-muted border rounded"><p class="mb-2">Tidak ada anggota tim.</p></div></div>
+                            <div class="tab-pane fade" id="level-c-pane" role="tabpanel"><div class="text-center p-4 text-muted border rounded"><p class="mb-2">Tidak ada anggota tim.</p></div></div>
+                        </div>
+                        <p class="small text-muted text-center mt-3">Bagikan kode referral Anda.</p>
+                        <div class="d-grid"><button class="btn btn-primary" onclick="showSection('profile-section')">Lihat Kode Referral</button></div>
+                        <hr class="my-4">
+                        <h6 class="text-muted">Informasi Komisi Referral</h6>
+                        <ul class="list-group list-group-flush small">
+                            <li class="list-group-item d-flex justify-content-between ps-0">Level A <span class="fw-bold">20%</span></li>
+                            <li class="list-group-item d-flex justify-content-between ps-0">Level B <span class="fw-bold">3%</span></li>
+                            <li class="list-group-item d-flex justify-content-between ps-0">Level C <span class="fw-bold">2%</span></li>
+                            <li class="list-group-item d-flex justify-content-between ps-0">Komisi Tugas <span class="fw-bold">5%</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIP Section -->
+            <div id="vip-section" class="d-none">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">Paket Keanggotaan</h5></div>
+                    <div class="card-body">
+                        <div id="packagesListUser">
+                            <!-- Package items will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Misi Section -->
+            <div id="ads-section" class="d-none">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">Misi</h5></div>
+                    <div class="card-body">
+                        <div class="alert alert-info"><h5 class="alert-heading">Daftar Video</h5><p class="mb-1">Paket Aktif: <span class="fw-bold" id="missionInfoPackage">Magang</span></p><p class="mb-0">Tugas Harian Selesai: <span class="fw-bold" id="missionInfoProgress">0 / 1</span></p></div>
+                        <div id="missionListContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div id="profile-section" class="d-none">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">Profil Saya</h5></div>
+                    <div class="card-body">
+                        <div class="text-center mb-4"><i class="fas fa-user-circle fa-4x text-primary"></i><h5 class="mt-2 mb-0" id="profileHeaderName"></h5><p class="text-muted mb-0" id="profileHeaderPhone"></p><p class="text-muted small" id="profileHeaderEmail"></p></div>
+                        <h6 class="text-muted">Menu</h6>
+                        <div class="list-group mb-4">
+                             <a href="#" class="list-group-item list-group-item-action" onclick="showSection('history-section')"><i class="fas fa-history fa-fw me-2"></i> Riwayat Transaksi</a>
+                             <a href="#" class="list-group-item list-group-item-action" onclick="showSection('bank-section')"><i class="fas fa-credit-card fa-fw me-2"></i> Rekening Bank</a>
+                             <a href="#" class="list-group-item list-group-item-action" onclick="showSection('password-section')"><i class="fas fa-key fa-fw me-2"></i> Ubah Password</a>
+                             <a href="#" class="list-group-item list-group-item-action" onclick="showSection('chat-section')"><i class="fas fa-comments fa-fw me-2"></i> Live Chat</a>
+                        </div>
+                        <h6 class="text-muted">Info Profil</h6>
+                        <form>
+                            <div class="mb-3"><label for="fullName" class="form-label">Nama Lengkap</label><input type="text" class="form-control" id="fullName" aria-required="true"></div>
+                            <div class="mb-3"><label for="phoneNumber" class="form-label">Nomor Telepon</label><input type="tel" class="form-control" id="phoneNumber" aria-required="true"></div>
+                            <div class="mb-3"><label for="emailUser" class="form-label">Email / Username</label><input type="email" class="form-control" id="emailUser" aria-required="true"></div>
+                            <div class="d-grid"><button type="button" class="btn btn-primary" onclick="saveProfileChanges()">Simpan Perubahan</button></div>
+                        </form>
+                        <hr class="my-4">
+                        <h6 class="text-muted">Undang Teman</h6>
+                        <div class="d-grid"><button class="btn btn-outline-success" onclick="showSection('invite-section')"><i class="fas fa-users me-2"></i> Lihat Tim & Komisi</button></div>
+                        <div id="adminLinkContainer" class="d-grid mt-3" style="display: none;">
+                            <a href="admin.html" class="btn btn-warning">
+                                <i class="fas fa-cog me-2"></i> Panel Admin
+                            </a>
+                        </div>
+                        <div class="d-grid mt-4"><button class="btn btn-outline-danger" onclick="handleLogout()"><i class="fas fa-sign-out-alt me-2"></i> Keluar</button></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Change Password Section -->
+            <div id="password-section" class="d-none">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center"><h5 class="mb-0">Ubah Password</h5><button class="btn btn-sm btn-outline-secondary" onclick="showSection('profile-section')">Kembali</button></div>
+                    <div class="card-body">
+                        <form>
+                            <div class="mb-3"><label for="oldPassword" class="form-label">Password Lama</label><input type="password" class="form-control" id="oldPassword" aria-required="true"></div>
+                            <div class="mb-3"><label for="newPassword" class="form-label">Password Baru</label><input type="password" class="form-control" id="newPassword" aria-required="true"></div>
+                            <div class="mb-3"><label for="confirmNewPassword" class="form-label">Konfirmasi Password Baru</label><input type="password" class="form-control" id="confirmNewPassword" aria-required="true"></div>
+                            <div class="d-grid"><button type="button" class="btn btn-primary" onclick="changePassword()">Simpan Password</button></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div id="history-section" class="d-none">
+                 <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Riwayat Transaksi</h5>
+                        <div class="d-flex">
+                            <input type="text" class="form-control form-control-sm me-2" id="historySearch" placeholder="Cari transaksi..." aria-label="Cari transaksi">
+                            <select class="form-select form-select-sm" id="historyFilter">
+                                <option value="all">Semua</option>
+                                <option value="topup">Top Up</option>
+                                <option value="withdrawal">Penarikan</option>
+                                <option value="package">Paket</option>
+                                <option value="profit">Profit</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                         <ul class="nav nav-tabs nav-fill mb-3" id="historyTabs" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="topup-history-tab" data-bs-toggle="tab" data-bs-target="#topup-history-pane" type="button" role="tab">Top Up</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="withdrawal-history-tab" data-bs-toggle="tab" data-bs-target="#withdrawal-history-pane" type="button" role="tab">Penarikan</button></li>
+                             <li class="nav-item" role="presentation"><button class="nav-link" id="package-history-tab" data-bs-toggle="tab" data-bs-target="#package-history-pane" type="button" role="tab">Paket</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="profit-history-tab" data-bs-toggle="tab" data-bs-target="#profit-history-pane" type="button" role="tab">Profit</button></li>
+                        </ul>
+                         <div class="tab-content" id="historyTabsContent">
+                            <div class="tab-pane fade show active" id="topup-history-pane" role="tabpanel"><ul class="list-group list-group-flush" id="historyTopUpList"></ul></div>
+                            <div class="tab-pane fade" id="withdrawal-history-pane" role="tabpanel"><ul class="list-group list-group-flush" id="historyWithdrawalList"></ul></div>
+                             <div class="tab-pane fade" id="package-history-pane" role="tabpanel"><ul class="list-group list-group-flush" id="historyPackageList"></ul></div>
+                            <div class="tab-pane fade" id="profit-history-pane" role="tabpanel"><ul class="list-group list-group-flush" id="historyProfitList"></ul></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active" onclick="showSection('dashboard-section')" aria-label="Home"><i class="fas fa-home nav-icon"></i><span>Home</span></a>
+            <a href="#" class="nav-item" onclick="showSection('vip-section')" aria-label="Paket"><i class="fas fa-gift nav-icon"></i><span>Paket</span></a>
+            <a href="#" class="nav-item" onclick="showSection('ads-section')" aria-label="Misi"><div class="position-relative"><i class="fas fa-play-circle nav-icon"></i><span class="count-badge" id="missionNavBadge">0/1</span></div><span>Misi</span></a>
+            <a href="#" class="nav-item" onclick="showSection('chat-section')" aria-label="Chat"><i class="fas fa-comments nav-icon"></i><span>Chat</span></a>
+            <a href="#" class="nav-item" onclick="showSection('profile-section')" aria-label="Profil"><i class="fas fa-user-circle nav-icon"></i><span>Profil</span></a>
+        </div>
+    </div>
+
+    <!-- Enhanced Video Modal -->
+    <div id="videoModalOverlay" class="video-modal-overlay">
+        <div class="video-modal-content">
+            <div class="video-modal-header">
+                <h5 class="mb-0">Tonton Video & Dapatkan Reward</h5>
+                <button class="close-video-modal" onclick="closeVideoModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="video-modal-body">
+                <div class="video-container">
+                    <iframe id="videoPlayer" src="" title="Video Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+            <div class="video-modal-footer">
+                <div class="video-status" id="videoStatus">Video sedang diputar...</div>
+                <div class="video-timer" id="videoTimer">30</div>
+                <div class="video-progress-container">
+                    <div class="video-progress-bar">
+                        <div class="video-progress-fill" id="videoProgressFill"></div>
+                    </div>
+                </div>
+                <button id="claimRewardBtn" class="btn btn-success claim-button" onclick="claimMissionReward()" disabled>
+                    <i class="fas fa-coins me-2"></i> Klaim Reward
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Toastify JS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <script>
+        // ### GLOBAL APP STATE & DATA ###
+        let isLoggedIn = false;
+        let currentBalance = 0;
+        let bankAccounts = []; 
+        let pendingFinalDepositAmount = 0;
+        let activePackage = 'magang'; 
+        let tasksCompletedToday = 0;
+        let history = { topUp: [], withdrawal: [], packagePurchase: [], profit: [] };
+        let currentUserId = null; // Tambahkan ini untuk menyimpan ID pengguna aktif
+        let tempUserData = null; // Simpan data sementara saat registrasi
+        let lastMissionResetDate = null; // Tanggal terakhir misi di-reset
+        let chatMessages = []; // Pesan chat
+        let currentVideoIndex = 0; // Index video yang sedang ditonton
+        let videoTimer = null; // Timer untuk video
+        let videoDuration = 30; // Durasi video dalam detik
+        let isAdminUser = false; // Status admin user
+        
+        // Data paket VIP yang dapat diperluas
+        let packageData = {
+            'magang': { 
+                id: 'magang', 
+                name: 'Paket Magang', 
+                price: 0, 
+                tasks: 1, 
+                rewardPerTask: 2000, 
+                duration: 365,
+                videoIds: ['LXb3EKWsInQ'], // Array of video IDs
+                icon: 'fas fa-user',
+                color: 'text-primary'
+            },
+            'k1': { 
+                id: 'k1', 
+                name: 'K1 / 30 Days', 
+                price: 50000, 
+                tasks: 3, 
+                rewardPerTask: 2000, 
+                duration: 30,
+                videoIds: ['3JZ_D3pSSxo', 'sBws8MSXN0g', 'gW28UB14CRk'], // 3 videos for 3 tasks
+                icon: 'fas fa-seedling',
+                color: 'text-success'
+            },
+            'k2': { 
+                id: 'k2', 
+                name: 'K2 / 30 Days', 
+                price: 150000, 
+                tasks: 6, 
+                rewardPerTask: 2000, 
+                duration: 30,
+                videoIds: ['dQw4w9WgXcQ', 'LXb3EKWsInQ', '3JZ_D3pSSxo', 'sBws8MSXN0g', 'gW28UB14CRk', 'M7lc1UVf-VE'], // 6 videos
+                icon: 'fas fa-medal',
+                color: 'text-warning'
+            },
+            'k3': { 
+                id: 'k3', 
+                name: 'K3 / 30 Days', 
+                price: 300000, 
+                tasks: 10, 
+                rewardPerTask: 2000, 
+                duration: 30,
+                videoIds: ['dQw4w9WgXcQ', 'LXb3EKWsInQ', '3JZ_D3pSSxo', 'sBws8MSXN0g', 'gW28UB14CRk', 'M7lc1UVf-VE', 'fJ9rUzIMcZQ', 'hTWKbfoikeg', 'RgKAFK5djSk', '9bZkp7q19f0'], // 10 videos
+                icon: 'fas fa-trophy',
+                color: 'text-danger'
+            }
+        };
+
+        // Konfigurasi jsonbin.io
+        const JSONBIN_CONFIG = {
+            binId: '68da0b69d0ea881f408e9938',
+            apiKey: '$2a$10$Cce/mVSkeNGPihou.2WJGenj.7E/EigC0xB4bMKpunOM1eGoazoDK',
+            apiUrl: 'https://api.jsonbin.io/v3/b'
+        };
+
+        // Fungsi untuk menampilkan/menyembunyikan loading
+        function showLoading(show = true) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
+        // Fungsi untuk menampilkan notifikasi toast
+        function showToast(message, type = 'success') {
+            const bgColor = {
+                'success': 'linear-gradient(to right, #00b09b, #96c93d)',
+                'error': 'linear-gradient(to right, #ff416c, #ff4b2b)',
+                'info': 'linear-gradient(to right, #2196F3, #21CBF3)',
+                'warning': 'linear-gradient(to right, #f7971e, #ffd200)'
+            };
+            
+            Toastify({
+                text: message,
+                duration: 3000,
+                gravity: "top",
+                position: "right",
+                backgroundColor: bgColor[type] || bgColor['success'],
+                stopOnFocus: true
+            }).showToast();
+        }
+
+        // Fungsi validasi email
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Fungsi validasi nomor telepon
+        function isValidPhone(phone) {
+            const re = /^08[0-9]{8,12}$/;
+            return re.test(phone);
+        }
+
+        // Fungsi validasi password
+        function isValidPassword(password) {
+            // Minimal 6 karakter, mengandung huruf dan angka
+            const re = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
+            return re.test(password);
+        }
+
+        // Fungsi untuk mengambil data dari jsonbin.io
+        async function fetchDataFromJsonbin() {
+            showLoading(true);
+            try {
+                const response = await fetch(`${JSONBIN_CONFIG.apiUrl}/${JSONBIN_CONFIG.binId}/latest`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Master-Key': JSONBIN_CONFIG.apiKey,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                return data.record; // Mengembalikan data dari bin
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                showToast(`Gagal mengambil data: ${error.message}`, 'error');
+                return null;
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Fungsi untuk menyimpan data ke jsonbin.io
+        async function saveDataToJsonbin(data) {
+            showLoading(true);
+            try {
+                const response = await fetch(`${JSONBIN_CONFIG.apiUrl}/${JSONBIN_CONFIG.binId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'X-Master-Key': JSONBIN_CONFIG.apiKey,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('Error saving data:', error);
+                showToast(`Gagal menyimpan data: ${error.message}`, 'error');
+                return null;
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Fungsi untuk menyimpan data pengguna saat ini
+        async function saveCurrentUser() {
+            try {
+                // Ambil data terbaru dari jsonbin.io
+                let appData = await fetchDataFromJsonbin();
+                if (!appData || !appData.users) {
+                    console.error('Gagal mengambil data pengguna saat menyimpan.');
+                    return false;
+                }
+                
+                // Cari index pengguna yang sedang aktif
+                const userIndex = appData.users.findIndex(u => u.id === currentUserId);
+                if (userIndex === -1) {
+                    console.error('Pengguna tidak ditemukan saat menyimpan.');
+                    return false;
+                }
+                
+                // Update data pengguna dengan data terbaru
+                appData.users[userIndex] = {
+                    id: currentUserId,
+                    name: document.getElementById('fullName').value,
+                    email: document.getElementById('emailUser').value,
+                    phone: document.getElementById('phoneNumber').value,
+                    password: appData.users[userIndex].password, // Password tidak diubah
+                    balance: currentBalance,
+                    activePackage: activePackage,
+                    tasksCompletedToday: tasksCompletedToday,
+                    bankAccounts: bankAccounts,
+                    history: history,
+                    emailVerified: appData.users[userIndex].emailVerified,
+                    token: appData.users[userIndex].token,
+                    lastMissionResetDate: lastMissionResetDate,
+                    chatMessages: chatMessages,
+                    isAdmin: isAdminUser
+                };
+                
+                // Simpan data ke jsonbin.io
+                const result = await saveDataToJsonbin(appData);
+                if (!result) {
+                    console.error('Gagal menyimpan data pengguna.');
+                    return false;
+                }
+                
+                // Update local storage
+                localStorage.setItem('currentBalance', currentBalance);
+                return true;
+            } catch (error) {
+                console.error('Error in saveCurrentUser:', error);
+                return false;
+            }
+        }
+        
+        const authContainer = document.getElementById('auth-container');
+        const mainAppContainer = document.getElementById('main-app-container');
+
+        // ### UI UPDATE FUNCTIONS ###
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+
+        function updateVipBadge() {
+            const badge = document.getElementById('vipStatusBadge');
+            switch (activePackage) {
+                case 'magang': badge.textContent = 'VIP 0'; break;
+                case 'k1': badge.textContent = 'VIP 1'; break;
+                case 'k2': badge.textContent = 'VIP 2'; break;
+                case 'k3': badge.textContent = 'VIP 3'; break;
+                default: badge.textContent = 'VIP 0';
+            }
+        }
+        
+        function updateBalanceDisplay() {
+            const formattedBalance = formatRupiah(currentBalance);
+            document.getElementById('mainBalance').textContent = formattedBalance;
+            document.getElementById('totalEarnings').textContent = formattedBalance;
+            document.getElementById('withdrawalAvailableBalance').textContent = formattedBalance;
+            document.getElementById('depositAvailableBalance').textContent = formattedBalance;
+        }
+
+        function updateBankLists() {
+            const savedListContainer = document.getElementById('savedBankAccountsList');
+            const withdrawDropdown = document.getElementById('withdrawBank');
+            
+            savedListContainer.innerHTML = '';
+            withdrawDropdown.innerHTML = '<option selected disabled>Pilih Bank</option>';
+
+            if (bankAccounts.length === 0) {
+                savedListContainer.innerHTML = '<p class="text-muted text-center">Belum ada akun bank tersimpan.</p>';
+            } else {
+                bankAccounts.forEach((account, index) => {
+                    const mask = account.number.slice(-4);
+                    const savedItemHTML = `
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="bank-icon"><i class="fas fa-building"></i></div>
+                                    <div>
+                                        <h6 class="mb-0">${account.bankName.toUpperCase()}</h6>
+                                        <small class="text-muted">${account.number}</small>
+                                        <p class="mb-0">${account.accountName}</p>
+                                    </div>
+                                    <div class="ms-auto">
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBankAccount(${index})">Hapus</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                    savedListContainer.innerHTML += savedItemHTML;
+
+                    const dropdownOption = document.createElement('option');
+                    dropdownOption.value = index;
+                    dropdownOption.textContent = `${account.bankName.toUpperCase()} - ****${mask}`;
+                    withdrawDropdown.appendChild(dropdownOption);
+                });
+            }
+        }
+        
+        function updatePackageView() {
+            const packagesListUser = document.getElementById('packagesListUser');
+            packagesListUser.innerHTML = '';
+            
+            for (const packageId in packageData) {
+                const packageInfo = packageData[packageId];
+                
+                const packageHTML = `
+                    <div class="card package-card mb-3" id="package-card-${packageId}">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="${packageInfo.icon || 'fas fa-gift'} me-2 ${packageInfo.color || 'text-primary'}"></i>
+                                ${packageInfo.name}
+                            </h5>
+                            <ul class="list-group list-group-flush my-3">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Komisi per hari 
+                                    <span>${formatRupiah(packageInfo.tasks * packageInfo.rewardPerTask)}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Total Pendapatan 
+                                    <span>${formatRupiah(packageInfo.tasks * packageInfo.rewardPerTask * packageInfo.duration)}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Tugas per Video 
+                                    <span>${formatRupiah(packageInfo.rewardPerTask)}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Total Tugas 
+                                    <span>${packageInfo.tasks} Task</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    Total Video 
+                                    <span>${packageInfo.videoIds ? packageInfo.videoIds.length : 0} Video</span>
+                                </li>
+                            </ul>
+                            <div class="text-center mt-3" id="package-action-${packageId}">
+                                ${packageId === activePackage ? 
+                                    '<span class="badge bg-success w-100 p-2 fs-6">Status: Aktif</span>' : 
+                                    (packageId === 'magang' && activePackage !== 'magang' ? 
+                                        '<span class="badge bg-secondary w-100 p-2 fs-6">Status: Kadaluwarsa</span>' :
+                                        `<h4>${formatRupiah(packageInfo.price)}</h4>
+                                         <button class="btn btn-primary w-100" onclick="buyPackage('${packageId}')">Beli Paket</button>`)
+                                }
+                            </div>
+                        </div>
+                    </div>`;
+                
+                packagesListUser.innerHTML += packageHTML;
+            }
+        }
+
+        function updateMissionView() {
+            const currentPackage = packageData[activePackage];
+            const totalTasks = currentPackage.tasks;
+            
+            document.getElementById('missionInfoPackage').textContent = currentPackage.name;
+            document.getElementById('missionInfoProgress').textContent = `${tasksCompletedToday} / ${totalTasks}`;
+            document.getElementById('missionNavBadge').textContent = `${tasksCompletedToday}/${totalTasks}`;
+            
+            const container = document.getElementById('missionListContainer');
+            container.innerHTML = '';
+
+            // Tampilkan setiap video yang tersedia
+            if (currentPackage.videoIds && currentPackage.videoIds.length > 0) {
+                currentPackage.videoIds.forEach((videoId, index) => {
+                    const isCompleted = index < tasksCompletedToday;
+                    const isCurrent = index === tasksCompletedToday;
+                    
+                    const cardHTML = `
+                        <div class="card mission-card mb-3 ${isCompleted ? 'border-success' : ''} ${isCurrent ? 'border-primary' : ''}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="card-title mb-0">Misi ${index + 1}</h5>
+                                    ${isCompleted ? '<span class="badge bg-success">Selesai</span>' : ''}
+                                    ${isCurrent ? '<span class="badge bg-primary">Aktif</span>' : ''}
+                                </div>
+                                <div class="mission-thumbnail my-3 ${isCompleted ? 'opacity-50' : ''}" ${!isCompleted ? `onclick="startVideoMission(${index})"` : ''}>
+                                    <img src="https://img.youtube.com/vi/${videoId}/mqdefault.jpg" class="img-fluid" alt="Video Thumbnail">
+                                    ${!isCompleted ? '<div class="play-icon"><i class="fas fa-play-circle"></i></div>' : ''}
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted">
+                                    <span>Status: ${isCompleted ? 'Selesai' : (isCurrent ? 'Aktif' : 'Terkunci')}</span>
+                                    <span>Dibayar per video: <strong class="text-success">${formatRupiah(currentPackage.rewardPerTask)}</strong></span>
+                                </div>
+                                <div class="d-grid mt-3">
+                                    ${isCompleted ? 
+                                        '<button class="btn btn-success" disabled><i class="fas fa-check-circle me-2"></i> Selesai</button>' : 
+                                        (isCurrent ? 
+                                            `<button id="watchVideoButton${index}" class="btn btn-primary" onclick="startVideoMission(${index})">Tonton Video</button>` :
+                                            '<button class="btn btn-secondary" disabled><i class="fas fa-lock me-2"></i> Terkunci</button>')
+                                    }
+                                </div>
+                            </div>
+                        </div>`;
+                    container.innerHTML += cardHTML;
+                });
+            } else {
+                container.innerHTML = '<div class="alert alert-warning">Tidak ada video tersedia untuk paket ini. Silakan hubungi admin.</div>';
+            }
+            
+            // Jika semua misi selesai, tampilkan pesan
+            if (tasksCompletedToday >= totalTasks) {
+                container.innerHTML += `
+                    <div class="alert alert-success text-center">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <h5>Semua Misi Hari Ini Selesai!</h5>
+                        <p>Kembali lagi besok untuk menyelesaikan misi baru.</p>
+                    </div>`;
+            }
+        }
+
+        function renderHistory() {
+            const lists = {
+                topUp: document.getElementById('historyTopUpList'),
+                withdrawal: document.getElementById('historyWithdrawalList'),
+                packagePurchase: document.getElementById('historyPackageList'),
+                profit: document.getElementById('historyProfitList')
+            };
+
+            const itemsPerPage = 5;
+            
+            for (const key in lists) {
+                lists[key].innerHTML = ''; 
+                if (history[key].length === 0) {
+                    lists[key].innerHTML = '<li class="list-group-item text-center text-muted">Tidak ada riwayat.</li>';
+                } else {
+                    // Hitung jumlah halaman
+                    const pageCount = Math.ceil(history[key].length / itemsPerPage);
+                    let currentPage = 1;
+                    
+                    // Fungsi untuk menampilkan item per halaman
+                    function showPage(page) {
+                        lists[key].innerHTML = '';
+                        const start = (page - 1) * itemsPerPage;
+                        const end = start + itemsPerPage;
+                        const paginatedItems = [...history[key]].reverse().slice(start, end);
+                        
+                        paginatedItems.forEach(item => {
+                            let itemHTML = '';
+                            let statusBadge = '';
+                            
+                            if (item.status) {
+                                if (item.status === 'pending') {
+                                    statusBadge = '<span class="status-badge status-pending">Pending</span>';
+                                } else if (item.status === 'confirmed' || item.status === 'completed') {
+                                    statusBadge = '<span class="status-badge status-completed">Selesai</span>';
+                                } else if (item.status === 'rejected') {
+                                    statusBadge = '<span class="status-badge status-rejected">Ditolak</span>';
+                                }
+                            }
+                            
+                            switch (key) {
+                                case 'topUp':
+                                    itemHTML = `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong class="d-block">Top Up</strong>
+                                            <small class="text-muted">${item.date}</small>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fw-bold text-success me-2">+${formatRupiah(item.amount)}</span>
+                                            ${statusBadge}
+                                        </div>
+                                    </li>`;
+                                    break;
+                                case 'withdrawal':
+                                    itemHTML = `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong class="d-block">Penarikan Dana</strong>
+                                            <small class="text-muted">${item.date}</small>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fw-bold text-danger me-2">-${formatRupiah(item.amount)}</span>
+                                            ${statusBadge}
+                                        </div>
+                                    </li>`;
+                                    break;
+                                case 'packagePurchase':
+                                    itemHTML = `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong class="d-block">Beli Paket: ${item.packageName}</strong>
+                                            <small class="text-muted">${item.date}</small>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fw-bold text-danger me-2">-${formatRupiah(item.price)}</span>
+                                            ${statusBadge}
+                                        </div>
+                                    </li>`;
+                                    break;
+                                case 'profit':
+                                    itemHTML = `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong class="d-block">Profit Misi</strong>
+                                            <small class="text-muted">${item.source} | ${item.date}</small>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fw-bold text-success me-2">+${formatRupiah(item.amount)}</span>
+                                            ${statusBadge}
+                                        </div>
+                                    </li>`;
+                                    break;
+                            }
+                            lists[key].innerHTML += itemHTML;
+                        });
+                        
+                        // Tambahkan navigasi pagination
+                        if (pageCount > 1) {
+                            let paginationHTML = `<nav aria-label="Page navigation"><ul class="pagination justify-content-center">`;
+                            
+                            // Previous button
+                            paginationHTML += `<li class="page-item ${page === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="showPage(${page - 1})">Previous</a></li>`;
+                            
+                            // Page numbers
+                            for (let i = 1; i <= pageCount; i++) {
+                                paginationHTML += `<li class="page-item ${i === page ? 'active' : ''}"><a class="page-link" href="#" onclick="showPage(${i})">${i}</a></li>`;
+                            }
+                            
+                            // Next button
+                            paginationHTML += `<li class="page-item ${page === pageCount ? 'disabled' : ''}"><a class="page-link" href="#" onclick="showPage(${page + 1})">Next</a></li>`;
+                            
+                            paginationHTML += `</ul></nav>`;
+                            lists[key].innerHTML += paginationHTML;
+                        }
+                    }
+                    
+                    // Tampilkan halaman pertama
+                    showPage(currentPage);
+                }
+            }
+        }
+        
+        function calculateWithdrawalDetails() {
+            const amountInput = document.getElementById('withdrawAmount');
+            const detailsContainer = document.getElementById('withdrawalDetails');
+            const amount = parseInt(amountInput.value);
+
+            if (isNaN(amount) || amount <= 0) {
+                detailsContainer.classList.add('d-none');
+                return;
+            }
+
+            const adminFee = amount * 0.10;
+            const netAmount = amount - adminFee;
+
+            document.getElementById('wdDetailTotal').textContent = formatRupiah(amount);
+            document.getElementById('wdDetailAdminFee').textContent = `-${formatRupiah(adminFee)}`;
+            document.getElementById('wdDetailNet').textContent = formatRupiah(netAmount);
+
+            detailsContainer.classList.remove('d-none');
+        }
+
+        // ### CORE LOGIC FUNCTIONS ###
+
+        function showAuthSection(sectionId) {
+            document.getElementById('login-section').classList.add('d-none');
+            document.getElementById('register-section').classList.add('d-none');
+            document.getElementById(sectionId).classList.remove('d-none');
+        }
+
+        function showSection(sectionId) {
+            if (!isLoggedIn) return; 
+
+            document.querySelectorAll('#main-app-container .container [id$="-section"]').forEach(section => section.classList.add('d-none'));
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) activeSection.classList.remove('d-none');
+            
+            if (sectionId === 'vip-section') updatePackageView();
+            if (sectionId === 'ads-section') updateMissionView();
+            if (sectionId === 'history-section') renderHistory();
+            if (sectionId === 'chat-section') loadChatMessages();
+            if (sectionId === 'profile-section') checkAdminStatus();
+
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('onclick') === `showSection('${sectionId}')`) {
+                    item.classList.add('active');
+                }
+            });
+            window.scrollTo(0, 0);
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showToast('Email dan password tidak boleh kosong.', 'error');
+                return;
+            }
+            
+            if (!isValidEmail(email)) {
+                showToast('Format email tidak valid.', 'error');
+                return;
+            }
+
+            // Hash password input untuk dibandingkan
+            const hashedPassword = CryptoJS.SHA256(password).toString();
+            
+            // Ambil data dari jsonbin.io
+            const usersData = await fetchDataFromJsonbin();
+            if (!usersData || !usersData.users) {
+                showToast('Gagal mengambil data pengguna. Silakan coba lagi.', 'error');
+                return;
+            }
+
+            // Cari pengguna dengan email dan password yang di-hash
+            const user = usersData.users.find(u => u.email === email && u.password === hashedPassword);
+            if (!user) {
+                showToast('Email atau password salah.', 'error');
+                return;
+            }
+            
+            // Cek apakah email sudah diverifikasi
+            if (!user.emailVerified) {
+                showToast('Silakan verifikasi email Anda terlebih dahulu.', 'error');
+                return;
+            }
+
+            // Set data pengguna ke state aplikasi
+            isLoggedIn = true;
+            currentUserId = user.id;
+            currentBalance = user.balance;
+            activePackage = user.activePackage;
+            tasksCompletedToday = user.tasksCompletedToday;
+            bankAccounts = user.bankAccounts;
+            history = user.history;
+            lastMissionResetDate = user.lastMissionResetDate || null;
+            chatMessages = user.chatMessages || [];
+            isAdminUser = user.isAdmin || false;
+            
+            // Check if missions need to be reset
+            checkAndResetMissions();
+            
+            // Buat token autentikasi
+            const authToken = generateUUID();
+            localStorage.setItem('authToken', authToken);
+            
+            // Simpan token di data pengguna
+            user.token = authToken;
+            
+            // Update data pengguna di jsonbin
+            const userIndex = usersData.users.findIndex(u => u.id === user.id);
+            usersData.users[userIndex] = user;
+            await saveDataToJsonbin(usersData);
+            
+            // Update UI dengan data pengguna
+            document.getElementById('fullName').value = user.name;
+            document.getElementById('phoneNumber').value = user.phone;
+            document.getElementById('emailUser').value = user.email;
+            document.getElementById('profileHeaderName').textContent = user.name;
+            document.getElementById('profileHeaderPhone').textContent = user.phone;
+            document.getElementById('profileHeaderEmail').textContent = user.email;
+            
+            // Sinkronisasi dengan admin
+            await syncWithAdmin();
+            
+            // Periksa notifikasi dari admin
+            await checkAdminNotifications();
+            
+            authContainer.style.opacity = '0';
+            setTimeout(() => {
+                authContainer.classList.add('d-none');
+                mainAppContainer.classList.remove('d-none');
+                setTimeout(() => mainAppContainer.style.opacity = '1', 10);
+            }, 500);
+
+            updateBalanceDisplay();
+            updateBankLists();
+            updatePackageView();
+            updateMissionView();
+            updateVipBadge();
+            showSection('dashboard-section');
+            showToast('Login berhasil!', 'success');
+        }
+
+        // Fungsi untuk navigasi langkah registrasi
+        function goToRegisterStep(step) {
+            // Validasi sebelum pindah ke langkah berikutnya
+            if (step === 2) {
+                const name = document.getElementById('registerName').value.trim();
+                const email = document.getElementById('registerEmail').value.trim();
+                const phone = document.getElementById('registerPhone').value.trim();
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('registerConfirmPassword').value;
+                
+                // Validasi input
+                if(!name || !email || !phone || !password || !confirmPassword) {
+                    showToast('Semua kolom harus diisi.', 'error');
+                    return;
+                }
+                
+                if (!isValidEmail(email)) {
+                    showToast('Format email tidak valid.', 'error');
+                    return;
+                }
+                
+                if (!isValidPhone(phone)) {
+                    showToast('Nomor telepon tidak valid. Gunakan format 08xxxxxxxxxx', 'error');
+                    return;
+                }
+                
+                if (!isValidPassword(password)) {
+                    showToast('Password minimal 6 karakter dan harus mengandung huruf dan angka.', 'error');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    showToast('Password dan konfirmasi password tidak cocok.', 'error');
+                    return;
+                }
+
+                // Hash password menggunakan SHA-256
+                const hashedPassword = CryptoJS.SHA256(password).toString();
+                
+                // Simpan data sementara
+                tempUserData = {
+                    id: generateUUID(),
+                    name,
+                    email,
+                    phone,
+                    password: hashedPassword,
+                    balance: 0,
+                    activePackage: 'magang',
+                    tasksCompletedToday: 0,
+                    bankAccounts: [],
+                    history: {
+                        topUp: [],
+                        withdrawal: [],
+                        packagePurchase: [],
+                        profit: []
+                    },
+                    emailVerified: false,
+                    token: null,
+                    lastMissionResetDate: new Date().toDateString(),
+                    chatMessages: [],
+                    isAdmin: false
+                };
+                
+                // Generate kode verifikasi
+                const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+                localStorage.setItem('verificationCode', verificationCode);
+                localStorage.setItem('tempUserId', tempUserData.id);
+                
+                // Tampilkan kode verifikasi
+                document.getElementById('displayedVerificationCode').textContent = verificationCode;
+                
+                // Simulasi pengiriman email
+                console.log(`Kode verifikasi: ${verificationCode}`);
+                showToast(`Kode verifikasi: ${verificationCode}`, 'info');
+            } else if (step === 3) {
+                const inputCode = document.getElementById('verificationCode').value;
+                const storedCode = localStorage.getItem('verificationCode');
+                
+                if (inputCode !== storedCode) {
+                    showToast('Kode verifikasi salah.', 'error');
+                    return;
+                }
+                
+                // Update status verifikasi
+                tempUserData.emailVerified = true;
+                
+                // Simpan ke database
+                saveUserToDatabase();
+            }
+            
+            // Update tampilan langkah
+            for (let i = 1; i <= 3; i++) {
+                const stepElement = document.getElementById(`step${i}`);
+                const sectionElement = document.getElementById(`register-step${i}`);
+                
+                if (i < step) {
+                    stepElement.classList.add('completed');
+                    stepElement.classList.remove('active');
+                } else if (i === step) {
+                    stepElement.classList.add('active');
+                    stepElement.classList.remove('completed');
+                } else {
+                    stepElement.classList.remove('active', 'completed');
+                }
+                
+                if (i === step) {
+                    sectionElement.classList.add('active');
+                } else {
+                    sectionElement.classList.remove('active');
+                }
+            }
+        }
+        
+        // Fungsi untuk menyimpan pengguna ke database
+        async function saveUserToDatabase() {
+            try {
+                // Ambil data pengguna yang sudah ada
+                let appData = await fetchDataFromJsonbin();
+                if (!appData) {
+                    appData = { users: [] };
+                }
+                
+                // Cek apakah email sudah terdaftar
+                if (appData.users.some(u => u.email === tempUserData.email)) {
+                    showToast('Email sudah terdaftar.', 'error');
+                    return;
+                }
+                
+                // Tambahkan pengguna baru ke data
+                appData.users.push(tempUserData);
+                
+                // Simpan data ke jsonbin.io
+                const result = await saveDataToJsonbin(appData);
+                if (result) {
+                    showToast('Registrasi berhasil! Akun Anda telah diverifikasi.', 'success');
+                    // Reset form
+                    document.getElementById('registerName').value = '';
+                    document.getElementById('registerEmail').value = '';
+                    document.getElementById('registerPhone').value = '';
+                    document.getElementById('registerPassword').value = '';
+                    document.getElementById('registerConfirmPassword').value = '';
+                    document.getElementById('verificationCode').value = '';
+                    tempUserData = null;
+                } else {
+                    showToast('Gagal menyimpan data. Silakan coba lagi.', 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showToast(`Gagal registrasi: ${error.message}`, 'error');
+            }
+        }
+        
+        // Fungsi kirim ulang kode verifikasi
+        function resendVerificationCode() {
+            const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            localStorage.setItem('verificationCode', verificationCode);
+            
+            // Tampilkan kode verifikasi di dalam modal untuk demo
+            document.getElementById('displayedVerificationCode').textContent = verificationCode;
+            
+            console.log(`Kode verifikasi baru: ${verificationCode}`);
+            showToast(`Kode verifikasi baru: ${verificationCode}`, 'info');
+        }
+        
+        // Fungsi untuk pindah ke halaman login
+        function goToLogin() {
+            showAuthSection('login-section');
+            // Reset langkah registrasi
+            for (let i = 1; i <= 3; i++) {
+                const stepElement = document.getElementById(`step${i}`);
+                const sectionElement = document.getElementById(`register-step${i}`);
+                
+                stepElement.classList.remove('active', 'completed');
+                sectionElement.classList.remove('active');
+            }
+            
+            // Set ke langkah 1
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('register-step1').classList.add('active');
+        }
+
+        // Fungsi untuk memverifikasi token
+        async function verifyAuthToken() {
+            const authToken = localStorage.getItem('authToken');
+            if (!authToken) return false;
+            
+            const usersData = await fetchDataFromJsonbin();
+            if (!usersData || !usersData.users) return false;
+            
+            const user = usersData.users.find(u => u.token === authToken);
+            return !!user; // Return true jika user ditemukan
+        }
+
+        function handleLogout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                isLoggedIn = false;
+                
+                // Hapus token dari localStorage
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('currentUserId');
+                localStorage.removeItem('currentBalance');
+                
+                // Hapus token dari data pengguna di jsonbin
+                if (currentUserId) {
+                    fetchDataFromJsonbin().then(appData => {
+                        if (appData && appData.users) {
+                            const userIndex = appData.users.findIndex(u => u.id === currentUserId);
+                            if (userIndex !== -1) {
+                                appData.users[userIndex].token = null;
+                                saveDataToJsonbin(appData);
+                            }
+                        }
+                    });
+                }
+                
+                mainAppContainer.style.opacity = '0';
+                setTimeout(() => {
+                    mainAppContainer.classList.add('d-none');
+                    authContainer.classList.remove('d-none');
+                     setTimeout(() => authContainer.style.opacity = '1', 10);
+                }, 500);
+                
+                showAuthSection('login-section');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+                showToast('Anda telah keluar dari akun.', 'info');
+            }
+        }
+        
+        function saveProfileChanges() {
+            const newName = document.getElementById('fullName').value.trim();
+            const newPhone = document.getElementById('phoneNumber').value.trim();
+            const newEmail = document.getElementById('emailUser').value.trim();
+
+            if (!newName || !newPhone || !newEmail) {
+                showToast('Semua info profil tidak boleh kosong.', 'error');
+                return;
+            }
+            
+            if (!isValidEmail(newEmail)) {
+                showToast('Format email tidak valid.', 'error');
+                return;
+            }
+            
+            if (!isValidPhone(newPhone)) {
+                showToast('Nomor telepon tidak valid. Gunakan format 08xxxxxxxxxx', 'error');
+                return;
+            }
+
+            document.getElementById('profileHeaderName').textContent = newName;
+            document.getElementById('profileHeaderPhone').textContent = newPhone;
+            document.getElementById('profileHeaderEmail').textContent = newEmail;
+            
+            showToast('Perubahan berhasil disimpan!', 'success');
+            
+            // Simpan perubahan ke jsonbin.io
+            saveCurrentUser();
+        }
+        
+        function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            
+            if (!oldPassword || !newPassword || !confirmNewPassword) {
+                showToast('Semua field password harus diisi.', 'error');
+                return;
+            }
+            
+            if (!isValidPassword(newPassword)) {
+                showToast('Password baru minimal 6 karakter dan harus mengandung huruf dan angka.', 'error');
+                return;
+            }
+            
+            if (newPassword !== confirmNewPassword) {
+                showToast('Password baru dan konfirmasi password tidak cocok.', 'error');
+                return;
+            }
+            
+            // Di implementasi nyata, kita akan memverifikasi oldPassword dengan password yang tersimpan
+            // Untuk demo, kita anggap password lama benar
+            showToast('Password berhasil diubah!', 'success');
+            showSection('profile-section');
+        }
+
+        async function buyPackage(packageId) {
+            if (activePackage !== 'magang') {
+                showToast("Tidak bisa membeli paket ini karena ada paket yang sudah aktif", 'error');
+                return;
+            }
+            const packageInfo = packageData[packageId];
+            if (currentBalance < packageInfo.price) {
+                showToast('Saldo tidak cukup. Silakan Top Up.', 'error');
+                return;
+            }
+            if (confirm(`Anda akan membeli ${packageInfo.name} seharga ${formatRupiah(packageInfo.price)}?`)) {
+                try {
+                    currentBalance -= packageInfo.price;
+                    activePackage = packageId;
+                    tasksCompletedToday = 0;
+                    history.packagePurchase.push({ 
+                        packageName: packageInfo.name, 
+                        price: packageInfo.price, 
+                        date: new Date().toLocaleString('id-ID'),
+                        status: 'completed'
+                    });
+                    
+                    // Simpan perubahan ke jsonbin.io
+                    const saved = await saveCurrentUser();
+                    if (!saved) {
+                        throw new Error('Gagal menyimpan data pembelian paket');
+                    }
+                    
+                    showToast(`Paket ${packageInfo.name} berhasil diaktifkan!`, 'success');
+                    updateBalanceDisplay();
+                    updatePackageView();
+                    updateMissionView();
+                    updateVipBadge();
+                } catch (error) {
+                    console.error('Package purchase error:', error);
+                    showToast(`Gagal membeli paket: ${error.message}`, 'error');
+                    // Kembalikan saldo jika terjadi kesalahan
+                    currentBalance += packageInfo.price;
+                    updateBalanceDisplay();
+                }
+            }
+        }
+
+        function completeTask() {
+            const currentPackage = packageData[activePackage];
+            if (tasksCompletedToday < currentPackage.tasks) {
+                tasksCompletedToday++;
+                currentBalance += currentPackage.rewardPerTask;
+                history.profit.push({
+                    amount: currentPackage.rewardPerTask,
+                    source: `Misi ${currentPackage.name}`,
+                    date: new Date().toLocaleString('id-ID'),
+                    status: 'completed'
+                });
+                showToast(`Misi selesai! Anda mendapatkan ${formatRupiah(currentPackage.rewardPerTask)}.`, 'success');
+                updateBalanceDisplay();
+                updateMissionView();
+                
+                // Simpan perubahan ke jsonbin.io
+                saveCurrentUser();
+            } else {
+                showToast('Semua misi hari ini sudah selesai.', 'info');
+            }
+        }
+        
+        function saveBankAccount() {
+            const bankSelect = document.getElementById('bankName');
+            const bankName = bankSelect.value;
+            const accountNumber = document.getElementById('accountNumber').value.trim();
+            const accountName = document.getElementById('accountName').value.trim();
+
+            if (bankSelect.selectedIndex === 0 || !accountNumber || !accountName) {
+                showToast('Harap isi semua data bank.', 'error');
+                return;
+            }
+            
+            if (!/^\d+$/.test(accountNumber)) {
+                showToast('Nomor rekening hanya boleh berisi angka.', 'error');
+                return;
+            }
+            
+            bankAccounts.push({ bankName, number: accountNumber, accountName });
+            updateBankLists();
+            showToast('Akun bank berhasil disimpan!', 'success');
+            bankSelect.selectedIndex = 0;
+            document.getElementById('accountNumber').value = '';
+            document.getElementById('accountName').value = '';
+            
+            // Simpan perubahan ke jsonbin.io
+            saveCurrentUser();
+        }
+
+        function deleteBankAccount(index) {
+            if (confirm('Yakin ingin menghapus akun bank ini?')) {
+                bankAccounts.splice(index, 1);
+                updateBankLists();
+                
+                // Simpan perubahan ke jsonbin.io
+                saveCurrentUser();
+            }
+        }
+        
+        async function processWithdrawal() {
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            
+            // Gunakan fungsi baru untuk memeriksa batas
+            if (!checkWithdrawalLimits(amount)) {
+                return;
+            }
+            
+            if (currentBalance < amount) {
+                showToast('Saldo tidak mencukupi.', 'error');
+                return;
+            }
+            
+            const bankIndex = document.getElementById('withdrawBank').value;
+            if (bankIndex === "" || bankIndex === null) {
+                showToast('Silakan pilih rekening bank.', 'error');
+                return;
+            }
+            
+            const selectedBank = bankAccounts[bankIndex];
+            
+            try {
+                if (confirm(`Anda yakin akan menarik dana sebesar ${formatRupiah(amount)} ke rekening ${selectedBank.bankName} - ${selectedBank.number}?`)) {
+                    currentBalance -= amount;
+                    history.withdrawal.push({
+                        amount: amount,
+                        bankName: selectedBank.bankName,
+                        accountNumber: selectedBank.number,
+                        accountName: selectedBank.accountName,
+                        date: new Date().toLocaleString('id-ID'),
+                        status: 'pending',
+                        notified: false // Tambahkan flag notified
+                    });
+                    
+                    // Simpan perubahan ke jsonbin.io
+                    const saved = await saveCurrentUser();
+                    if (!saved) {
+                        throw new Error('Gagal menyimpan data penarikan');
+                    }
+                    
+                    updateBalanceDisplay();
+                    showToast("Penarikan berhasil diajukan. Menunggu konfirmasi admin.", 'success');
+                    document.getElementById('withdrawAmount').value = '';
+                    document.getElementById('withdrawBank').selectedIndex = 0;
+                    document.getElementById('withdrawalDetails').classList.add('d-none');
+                    showSection('dashboard-section');
+                }
+            } catch (error) {
+                console.error('Withdrawal error:', error);
+                showToast(`Gagal melakukan penarikan: ${error.message}`, 'error');
+                // Kembalikan saldo jika terjadi kesalahan
+                currentBalance += amount;
+                updateBalanceDisplay();
+            }
+        }
+        
+        function setDepositAmount(amount) {
+            document.getElementById('depositAmount').value = amount;
+        }
+
+        function generateUUID() { 
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                var r = Math.random()*16|0, v = c == 'x' ? r : (r&0x3|0x8);
+                return v.toString(16);
+            });
+        }
+        
+        function confirmDeposit() {
+            const amount = document.getElementById('depositAmount').value;
+            if (!amount || amount < 50000) {
+                showToast('Jumlah setoran minimal Rp50.000', 'error');
+                return;
+            }
+            if (amount > 10000000) {
+                showToast('Jumlah setoran maksimal Rp10.000.000', 'error');
+                return;
+            }
+            const confirmation = document.getElementById('deposit-confirmation');
+            const uniqueCode = Math.floor(Math.random() * 900) + 100;
+            pendingFinalDepositAmount = parseInt(amount) + uniqueCode;
+            const orderId = generateUUID();
+            
+            document.getElementById('finalDepositAmount').textContent = formatRupiah(pendingFinalDepositAmount);
+            document.getElementById('uniqueCode').textContent = uniqueCode;
+            document.getElementById('orderId').textContent = orderId;
+            document.getElementById('qrisImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${orderId}`;
+
+            confirmation.classList.remove('d-none');
+            
+            let timeLeft = 15 * 60;
+            const countdownElement = confirmation.querySelector('.countdown');
+            let timer = setInterval(() => {
+                timeLeft--;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    showToast('Waktu pembayaran habis.', 'warning');
+                    cancelDeposit();
+                    return;
+                }
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                countdownElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+            
+            confirmation.dataset.timerId = timer;
+        }
+        
+        function cancelDeposit() {
+            const confirmation = document.getElementById('deposit-confirmation');
+            clearInterval(parseInt(confirmation.dataset.timerId));
+            confirmation.classList.add('d-none');
+            document.getElementById('paymentProof').value = '';
+        }
+
+        // PERBAIKAN: Fungsi untuk mencegah notifikasi duplikat
+        function hasNotificationBeenShown(transactionId, type) {
+            const key = `notification_${transactionId}_${type}`;
+            const hasShown = localStorage.getItem(key) === 'true';
+            
+            if (!hasShown) {
+                localStorage.setItem(key, 'true');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // PERBAIKAN: Memperbaiki fungsi submitPayment untuk mencegah duplikasi
+        async function submitPayment() {
+            const proof = document.getElementById('paymentProof').files;
+            if (proof.length === 0) {
+                showToast('Harap sertakan bukti pembayaran.', 'error');
+                return;
+            }
+            
+            try {
+                // Cek apakah sudah ada deposit pending dengan jumlah yang sama
+                const existingPending = history.topUp.find(t => 
+                    t.amount === pendingFinalDepositAmount && 
+                    t.status === 'pending'
+                );
+                
+                if (existingPending) {
+                    showToast('Anda sudah memiliki deposit pending dengan jumlah yang sama', 'warning');
+                    return;
+                }
+                
+                // Tampilkan bukti pembayaran
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('submittedProofImage').src = e.target.result;
+                };
+                reader.readAsDataURL(proof[0]);
+                
+                // Simpan deposit dengan status pending
+                const newDeposit = {
+                    id: generateUUID(), // Tambahkan ID unik untuk tracking
+                    amount: pendingFinalDepositAmount,
+                    date: new Date().toLocaleString('id-ID'),
+                    status: 'pending',
+                    proof: proof[0].name,
+                    notified: false // Tambahkan flag notified
+                };
+                
+                history.topUp.push(newDeposit);
+                
+                // Simpan perubahan ke jsonbin.io
+                const saved = await saveCurrentUser();
+                if (!saved) {
+                    showToast('Gagal menyimpan data. Silakan coba lagi.', 'error');
+                    return;
+                }
+                
+                // Tampilkan halaman bukti pembayaran
+                showSection('payment-proof-section');
+                showToast('Bukti pembayaran telah dikirim. Menunggu konfirmasi admin.', 'success');
+                cancelDeposit();
+            } catch (error) {
+                console.error('Deposit error:', error);
+                showToast(`Gagal memproses deposit: ${error.message}`, 'error');
+            }
+        }
+
+        // Enhanced Video Mission Functions
+        function startVideoMission(videoIndex) {
+            currentVideoIndex = videoIndex;
+            const currentPackage = packageData[activePackage];
+            const videoId = currentPackage.videoIds[videoIndex];
+            
+            // Tampilkan modal video
+            showVideoModal(videoId);
+            
+            // Mulai timer dan play video otomatis
+            startVideoTimer();
+        }
+
+        // PERBAIKAN: Memperbaiki fungsi showVideoModal untuk mengaktifkan suara
+        function showVideoModal(videoId) {
+            const modal = document.getElementById('videoModalOverlay');
+            const videoPlayer = document.getElementById('videoPlayer');
+            
+            // Set video URL dengan autoplay dan suara (tanpa mute=1)
+            videoPlayer.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+            
+            // Tampilkan modal
+            modal.style.display = 'flex';
+            
+            // Reset timer dan progress
+            videoDuration = 30;
+            updateVideoDisplay();
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('videoModalOverlay');
+            const videoPlayer = document.getElementById('videoPlayer');
+            
+            // Hentikan timer
+            if (videoTimer) {
+                clearInterval(videoTimer);
+                videoTimer = null;
+            }
+            
+            // Hentikan video
+            videoPlayer.src = '';
+            
+            // Sembunyikan modal
+            modal.style.display = 'none';
+            
+            // Reset button
+            const claimBtn = document.getElementById('claimRewardBtn');
+            claimBtn.disabled = true;
+            claimBtn.innerHTML = '<i class="fas fa-coins me-2"></i> Klaim Reward';
+        }
+
+        function startVideoTimer() {
+            // Reset timer
+            videoDuration = 30;
+            
+            // Update status
+            document.getElementById('videoStatus').textContent = 'Video sedang diputar...';
+            
+            // Disable claim button
+            const claimBtn = document.getElementById('claimRewardBtn');
+            claimBtn.disabled = true;
+            claimBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menonton...';
+            
+            // Mulai timer
+            videoTimer = setInterval(() => {
+                videoDuration--;
+                updateVideoDisplay();
+                
+                if (videoDuration <= 0) {
+                    clearInterval(videoTimer);
+                    videoTimer = null;
+                    onVideoComplete();
+                }
+            }, 1000);
+        }
+
+        function updateVideoDisplay() {
+            // Update timer display
+            document.getElementById('videoTimer').textContent = videoDuration;
+            
+            // Update progress bar
+            const progress = ((30 - videoDuration) / 30) * 100;
+            document.getElementById('videoProgressFill').style.width = `${progress}%`;
+            
+            // Update status based on time left
+            const statusElement = document.getElementById('videoStatus');
+            if (videoDuration <= 5) {
+                statusElement.textContent = 'Video hampir selesai...';
+                statusElement.style.color = '#28a745';
+            } else if (videoDuration <= 10) {
+                statusElement.textContent = 'Video sedang diputar...';
+                statusElement.style.color = '#6c757d';
+            } else {
+                statusElement.textContent = 'Video sedang diputar...';
+                statusElement.style.color = '#6c757d';
+            }
+        }
+
+        function onVideoComplete() {
+            // Update status
+            document.getElementById('videoStatus').textContent = 'Video selesai! Klaim reward Anda.';
+            document.getElementById('videoStatus').style.color = '#28a745';
+            
+            // Enable claim button
+            const claimBtn = document.getElementById('claimRewardBtn');
+            claimBtn.disabled = false;
+            claimBtn.innerHTML = '<i class="fas fa-coins me-2"></i> Klaim Reward';
+            
+            // Show notification
+            showToast('Video selesai! Silakan klaim reward Anda.', 'success');
+        }
+
+        async function claimMissionReward() {
+            const currentPackage = packageData[activePackage];
+            const rewardAmount = currentPackage.rewardPerTask;
+            
+            try {
+                // Tambahkan reward ke saldo
+                currentBalance += rewardAmount;
+                
+                // Tambahkan ke riwayat profit
+                history.profit.push({
+                    amount: rewardAmount,
+                    source: `Misi ${currentPackage.name} - Video ${currentVideoIndex + 1}`,
+                    date: new Date().toLocaleString('id-ID'),
+                    status: 'completed'
+                });
+                
+                // Update jumlah tugas yang selesai
+                tasksCompletedToday++;
+                
+                // Simpan perubahan ke jsonbin.io
+                const saved = await saveCurrentUser();
+                if (!saved) {
+                    showToast('Gagal menyimpan data. Silakan coba lagi.', 'error');
+                    return;
+                }
+                
+                // Update UI
+                updateBalanceDisplay();
+                updateMissionView();
+                
+                // Tampilkan notifikasi
+                showToast(`Reward berhasil diklaim! +${formatRupiah(rewardAmount)}`, 'success');
+                
+                // Tutup modal video
+                closeVideoModal();
+                
+                // Kembali ke halaman misi
+                showSection('ads-section');
+            } catch (error) {
+                console.error('Claim reward error:', error);
+                showToast(`Gagal mengklaim reward: ${error.message}`, 'error');
+            }
+        }
+
+        // Fungsi filter riwayat transaksi
+        function filterHistory() {
+            const searchTerm = document.getElementById('historySearch').value.toLowerCase();
+            const filterType = document.getElementById('historyFilter').value;
+            
+            // Loop melalui semua tab riwayat
+            ['topUp', 'withdrawal', 'packagePurchase', 'profit'].forEach(type => {
+                const listElement = document.getElementById(`history${type.charAt(0).toUpperCase() + type.slice(1)}List`);
+                const items = listElement.querySelectorAll('.list-group-item');
+                
+                items.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    const matchesSearch = text.includes(searchTerm);
+                    const matchesFilter = filterType === 'all' || 
+                                         (filterType === 'topup' && type === 'topUp') ||
+                                         (filterType === 'withdrawal' && type === 'withdrawal') ||
+                                         (filterType === 'package' && type === 'packagePurchase') ||
+                                         (filterType === 'profit' && type === 'profit');
+                    
+                    item.style.display = matchesSearch && matchesFilter ? '' : 'none';
+                });
+            });
+        }
+
+        // Fungsi untuk reset misi setiap jam 00:00
+        function checkAndResetMissions() {
+            const today = new Date().toDateString();
+            
+            // Jika ini hari pertama atau terakhir reset bukan hari ini
+            if (!lastMissionResetDate || lastMissionResetDate !== today) {
+                tasksCompletedToday = 0;
+                lastMissionResetDate = today;
+                
+                // Simpan perubahan
+                saveCurrentUser();
+                
+                // Tampilkan notifikasi
+                showToast('Misi harian telah direset! Silakan selesaikan misi baru hari ini.', 'info');
+            }
+        }
+
+        // Fungsi untuk memuat pesan chat
+        function loadChatMessages() {
+            const chatMessagesContainer = document.getElementById('chatMessages');
+            chatMessagesContainer.innerHTML = '';
+            
+            if (chatMessages.length === 0) {
+                chatMessagesContainer.innerHTML = '<div class="text-center text-muted py-5">Belum ada pesan. Mulai chat dengan admin.</div>';
+            } else {
+                chatMessages.forEach(message => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `chat-message ${message.sender === 'user' ? 'sent' : 'received'}`;
+                    
+                    const bubbleDiv = document.createElement('div');
+                    bubbleDiv.className = 'chat-bubble';
+                    bubbleDiv.textContent = message.text;
+                    
+                    const timeDiv = document.createElement('div');
+                    timeDiv.className = 'chat-time';
+                    timeDiv.textContent = message.time;
+                    
+                    messageDiv.appendChild(bubbleDiv);
+                    messageDiv.appendChild(timeDiv);
+                    chatMessagesContainer.appendChild(messageDiv);
+                });
+                
+                // Scroll ke pesan terakhir
+                chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+            }
+        }
+
+        // Fungsi untuk mengirim pesan chat
+        async function sendChatMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const messageText = chatInput.value.trim();
+            
+            if (!messageText) {
+                showToast('Pesan tidak boleh kosong', 'error');
+                return;
+            }
+            
+            // Tambahkan pesan ke array
+            const newMessage = {
+                sender: 'user',
+                text: messageText,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                date: new Date().toLocaleDateString('id-ID'),
+                read: false
+            };
+            
+            chatMessages.push(newMessage);
+            
+            // Kosongkan input
+            chatInput.value = '';
+            
+            // Update tampilan
+            loadChatMessages();
+            
+            // Simpan ke database
+            const saved = await saveCurrentUser();
+            if (!saved) {
+                showToast('Gagal mengirim pesan. Silakan coba lagi.', 'error');
+                // Hapus pesan dari array jika gagal menyimpan
+                chatMessages.pop();
+                loadChatMessages();
+                return;
+            }
+            
+            // Simulasi balasan dari admin
+            setTimeout(() => {
+                const adminReply = {
+                    sender: 'admin',
+                    text: 'Terima kasih atas pesan Anda. Admin akan segera merespons.',
+                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                    date: new Date().toLocaleDateString('id-ID'),
+                    read: true
+                };
+                
+                chatMessages.push(adminReply);
+                loadChatMessages();
+                saveCurrentUser();
+            }, 2000);
+        }
+
+        // ### INTEGRATION FUNCTIONS WITH ADMIN PANEL ###
+        
+        // Fungsi untuk memeriksa status maintenance
+        async function checkMaintenanceStatus() {
+            try {
+                const data = await fetchDataFromJsonbin();
+                if (data && data.adminSettings && data.adminSettings.maintenance) {
+                    // Tampilkan pesan maintenance
+                    document.body.innerHTML = `
+                        <div class="maintenance-container">
+                            <div class="maintenance-card">
+                                <div class="maintenance-icon">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                                <h2>Sedang Maintenance</h2>
+                                <p>Website sedang dalam pemeliharaan. Silakan coba lagi nanti.</p>
+                                <p class="text-muted small">Admin sedang melakukan update sistem untuk pengalaman yang lebih baik.</p>
+                            </div>
+                        </div>
+                    `;
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                console.error('Error checking maintenance status:', error);
+                return false;
+            }
+        }
+
+        // Fungsi untuk memeriksa batas penarikan
+        async function checkWithdrawalLimits(amount) {
+            try {
+                // Default values jika tidak ada pengaturan admin
+                let minWithdraw = 30000;
+                let maxWithdraw = 10000000;
+                
+                // Coba ambil dari pengaturan admin
+                const data = await fetchDataFromJsonbin();
+                if (data && data.adminSettings) {
+                    minWithdraw = data.adminSettings.minWithdraw || 30000;
+                    maxWithdraw = data.adminSettings.maxWithdraw || 10000000;
+                }
+                
+                if (amount < minWithdraw) {
+                    showToast(`Jumlah penarikan minimal ${formatRupiah(minWithdraw)}`, 'error');
+                    return false;
+                }
+                
+                if (amount > maxWithdraw) {
+                    showToast(`Jumlah penarikan maksimal ${formatRupiah(maxWithdraw)}`, 'error');
+                    return false;
+                }
+                
+                return true;
+            } catch (error) {
+                console.error('Error checking withdrawal limits:', error);
+                return false;
+            }
+        }
+
+        // Fungsi untuk sinkronisasi data dengan admin
+        async function syncWithAdmin() {
+            try {
+                const data = await fetchDataFromJsonbin();
+                if (!data) return;
+                
+                // Sinkronisasi data paket
+                if (data.packages) {
+                    packageData = data.packages;
+                    updatePackageView();
+                    updateMissionView();
+                    updateMembershipTable();
+                }
+                
+                // Sinkronisasi pengaturan admin
+                if (data.adminSettings) {
+                    // Perbarui batas penarikan
+                    if (data.adminSettings.minWithdraw) {
+                        document.getElementById('withdrawAmount').placeholder = `Min. Rp ${data.adminSettings.minWithdraw.toLocaleString('id-ID')}`;
+                    }
+                    
+                    // Periksa status maintenance
+                    if (data.adminSettings.maintenance) {
+                        showToast('Website akan segera maintenance. Silakan simpan pekerjaan Anda.', 'warning');
+                    }
+                }
+                
+                // Sinkronisasi data pengguna
+                if (data.users && currentUserId) {
+                    const userIndex = data.users.findIndex(u => u.id === currentUserId);
+                    if (userIndex !== -1) {
+                        const user = data.users[userIndex];
+                        
+                        // Perbarui saldo jika ada perubahan
+                        if (user.balance !== currentBalance) {
+                            currentBalance = user.balance;
+                            updateBalanceDisplay();
+                        }
+                        
+                        // Perbarui paket jika ada perubahan
+                        if (user.activePackage !== activePackage) {
+                            activePackage = user.activePackage;
+                            updateVipBadge();
+                            updatePackageView();
+                            updateMissionView();
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error syncing with admin:', error);
+            }
+        }
+
+        // Fungsi untuk memperbarui tabel keanggotaan
+        function updateMembershipTable() {
+            const tableBody = document.getElementById('membershipTableBody');
+            tableBody.innerHTML = '';
+            
+            for (const packageId in packageData) {
+                const packageInfo = packageData[packageId];
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>-</td>
+                    <td><i class="${packageInfo.icon || 'fas fa-user'} me-2"></i>${packageInfo.name}</td>
+                    <td>${formatRupiah(packageInfo.price || 0)}</td>
+                    <td>${packageInfo.videoIds ? packageInfo.videoIds.length : 1}</td>
+                    <td>${formatRupiah((packageInfo.tasks || 1) * (packageInfo.rewardPerTask || 2000))}</td>
+                    <td>${packageInfo.duration || 30} Hari</td>
+                    <td>${formatRupiah((packageInfo.tasks || 1) * (packageInfo.rewardPerTask || 2000) * (packageInfo.duration || 30))}</td>
+                `;
+                tableBody.appendChild(row);
+            }
+        }
+
+        // Fungsi untuk menampilkan notifikasi dari admin
+        function showAdminNotification(title, message, type = 'info') {
+            // Buat elemen notifikasi
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show admin-notification`;
+            notification.innerHTML = `
+                <strong>${title}</strong> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Tambahkan ke body
+            document.body.appendChild(notification);
+            
+            // Hapus otomatis setelah 10 detik
+            setTimeout(() => {
+                notification.remove();
+            }, 10000);
+        }
+
+        // Fungsi untuk memeriksa notifikasi dari admin
+        async function checkAdminNotifications() {
+            try {
+                const data = await fetchDataFromJsonbin();
+                if (!data || !data.adminNotifications) return;
+                
+                // Filter notifikasi yang belum dibaca
+                const unreadNotifications = data.adminNotifications.filter(notification => 
+                    !notification.read && 
+                    (notification.target === 'all' || notification.target === currentUserId)
+                );
+                
+                // Tampilkan notifikasi
+                unreadNotifications.forEach(notification => {
+                    showAdminNotification(notification.title, notification.message, notification.type);
+                    
+                    // Tandai sebagai dibaca
+                    notification.read = true;
+                });
+                
+                // Simpan perubahan
+                if (unreadNotifications.length > 0) {
+                    await saveDataToJsonbin(data);
+                }
+            } catch (error) {
+                console.error('Error checking admin notifications:', error);
+            }
+        }
+
+        // PERBAIKAN: Memperbaiki fungsi checkTransactionStatus untuk mencegah notifikasi duplikat
+        async function checkTransactionStatus() {
+            try {
+                const data = await fetchDataFromJsonbin();
+                if (!data || !data.users) return;
+                
+                const userIndex = data.users.findIndex(u => u.id === currentUserId);
+                if (userIndex === -1) return;
+                
+                const user = data.users[userIndex];
+                let hasChanges = false;
+                let notificationsToShow = [];
+                
+                // Periksa status deposit
+                if (user.history && user.history.topUp) {
+                    user.history.topUp.forEach((deposit, index) => {
+                        // Hanya proses deposit yang sudah dikonfirmasi dan belum dinotifikasikan
+                        if (deposit.status === 'confirmed' && !deposit.notified) {
+                            // Tambahkan saldo
+                            user.balance = (user.balance || 0) + deposit.amount;
+                            deposit.notified = true;
+                            hasChanges = true;
+                            
+                            // Tambahkan ke array notifikasi untuk ditampilkan sekali
+                            notificationsToShow.push({
+                                type: 'success',
+                                message: `Deposit sebesar ${formatRupiah(deposit.amount)} telah dikonfirmasi`
+                            });
+                        }
+                    });
+                }
+                
+                // Periksa status penarikan
+                if (user.history && user.history.withdrawal) {
+                    user.history.withdrawal.forEach((withdrawal, index) => {
+                        if (withdrawal.status === 'confirmed' && !withdrawal.notified) {
+                            withdrawal.notified = true;
+                            hasChanges = true;
+                            
+                            notificationsToShow.push({
+                                type: 'success',
+                                message: `Penarikan sebesar ${formatRupiah(withdrawal.amount)} telah dikonfirmasi`
+                            });
+                        } else if (withdrawal.status === 'rejected' && !withdrawal.notified) {
+                            // Kembalikan saldo
+                            user.balance = (user.balance || 0) + withdrawal.amount;
+                            withdrawal.notified = true;
+                            hasChanges = true;
+                            
+                            notificationsToShow.push({
+                                type: 'error',
+                                message: `Penarikan ditolak. Saldo telah dikembalikan`
+                            });
+                        }
+                    });
+                }
+                
+                // Update local state only if there are changes
+                if (hasChanges) {
+                    currentBalance = user.balance;
+                    updateBalanceDisplay();
+                    
+                    // Simpan perubahan ke backend
+                    await saveDataToJsonbin(data);
+                    
+                    // Update local storage
+                    localStorage.setItem('currentBalance', currentBalance);
+                }
+                
+                // Tampilkan notifikasi hanya sekali untuk setiap transaksi
+                notificationsToShow.forEach(notification => {
+                    showToast(notification.message, notification.type);
+                });
+            } catch (error) {
+                console.error('Error checking transaction status:', error);
+            }
+        }
+
+        // Fungsi untuk memeriksa pesan chat baru
+        async function checkNewMessages() {
+            try {
+                const data = await fetchDataFromJsonbin();
+                if (!data || !data.users) return;
+                
+                const userIndex = data.users.findIndex(u => u.id === currentUserId);
+                if (userIndex === -1) return;
+                
+                const user = data.users[userIndex];
+                
+                // Periksa pesan baru dari admin
+                if (user.chatMessages) {
+                    const newMessages = user.chatMessages.filter(msg => 
+                        msg.sender === 'admin' && !msg.read
+                    );
+                    
+                    if (newMessages.length > 0) {
+                        showToast(`Anda memiliki ${newMessages.length} pesan baru dari admin`, 'info');
+                        
+                        // Tandai pesan sebagai dibaca
+                        user.chatMessages.forEach(msg => {
+                            if (msg.sender === 'admin') {
+                                msg.read = true;
+                            }
+                        });
+                        
+                        // Simpan perubahan
+                        await saveDataToJsonbin(data);
+                        
+                        // Perbarui tampilan chat jika sedang dibuka
+                        if (!document.getElementById('chat-section').classList.contains('d-none')) {
+                            loadChatMessages();
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking new messages:', error);
+            }
+        }
+
+        // Fungsi untuk memeriksa status admin
+        async function checkAdminStatus() {
+            if (isAdminUser) {
+                document.getElementById('adminLinkContainer').style.display = 'block';
+            } else {
+                document.getElementById('adminLinkContainer').style.display = 'none';
+            }
+        }
+
+        // Fungsi inisialisasi aplikasi yang dipisah dari DOMContentLoaded
+        async function initializeApp() {
+            const savedUserId = localStorage.getItem('currentUserId');
+            const authToken = localStorage.getItem('authToken');
+            const savedBalance = localStorage.getItem('currentBalance');
+            
+            if (savedUserId && authToken) {
+                // Coba ambil data pengguna dari jsonbin.io
+                const usersData = await fetchDataFromJsonbin();
+                if (usersData && usersData.users) {
+                    const user = usersData.users.find(u => u.id === savedUserId && u.token === authToken);
+                    if (user) {
+                        // Set state aplikasi
+                        isLoggedIn = true;
+                        currentUserId = user.id;
+                        currentBalance = savedBalance ? parseFloat(savedBalance) : user.balance; // Gunakan saldo dari localStorage jika ada
+                        activePackage = user.activePackage;
+                        tasksCompletedToday = user.tasksCompletedToday;
+                        bankAccounts = user.bankAccounts;
+                        history = user.history;
+                        lastMissionResetDate = user.lastMissionResetDate || null;
+                        chatMessages = user.chatMessages || [];
+                        isAdminUser = user.isAdmin || false;
+                        
+                        // Check if missions need to be reset
+                        checkAndResetMissions();
+                        
+                        // Update UI
+                        document.getElementById('fullName').value = user.name;
+                        document.getElementById('phoneNumber').value = user.phone;
+                        document.getElementById('emailUser').value = user.email;
+                        document.getElementById('profileHeaderName').textContent = user.name;
+                        document.getElementById('profileHeaderPhone').textContent = user.phone;
+                        document.getElementById('profileHeaderEmail').textContent = user.email;
+                        
+                        // Sinkronisasi dengan admin
+                        await syncWithAdmin();
+                        
+                        // Periksa notifikasi dari admin
+                        await checkAdminNotifications();
+                        
+                        updateBalanceDisplay();
+                        updateBankLists();
+                        updatePackageView();
+                        updateMissionView();
+                        updateVipBadge();
+                        
+                        // Tampilkan aplikasi utama
+                        authContainer.style.opacity = '0';
+                        setTimeout(() => {
+                            authContainer.classList.add('d-none');
+                            mainAppContainer.classList.remove('d-none');
+                            setTimeout(() => mainAppContainer.style.opacity = '1', 10);
+                        }, 500);
+                        showSection('dashboard-section');
+                    } else {
+                        localStorage.removeItem('currentUserId');
+                        localStorage.removeItem('authToken');
+                        localStorage.removeItem('currentBalance');
+                        showAuthSection('login-section');
+                    }
+                } else {
+                    localStorage.removeItem('currentUserId');
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('currentBalance');
+                    showAuthSection('login-section');
+                }
+            } else {
+                // Tampilkan halaman login
+                authContainer.classList.remove('d-none');
+                mainAppContainer.classList.add('d-none');
+                showAuthSection('login-section');
+            }
+            
+            document.getElementById('withdrawAmount').addEventListener('input', calculateWithdrawalDetails);
+            
+            // Tambahkan event listener untuk pencarian dan filter riwayat
+            document.getElementById('historySearch').addEventListener('input', filterHistory);
+            document.getElementById('historyFilter').addEventListener('change', filterHistory);
+            
+            // Format input kode verifikasi
+            const verificationInput = document.getElementById('verificationCode');
+            if (verificationInput) {
+                verificationInput.addEventListener('input', function() {
+                    // Hanya angka yang diperbolehkan
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                    
+                    // Batasi panjang menjadi 6 digit
+                    if (this.value.length > 6) {
+                        this.value = this.value.slice(0, 6);
+                    }
+                });
+            }
+            
+            // Event listener untuk input chat
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendChatMessage();
+                    }
+                });
+            }
+            
+            // Event listener untuk menutup modal dengan ESC key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    const modal = document.getElementById('videoModalOverlay');
+                    if (modal.style.display === 'flex') {
+                        closeVideoModal();
+                    }
+                }
+            });
+            
+            // Set up interval untuk check reset misi setiap menit
+            setInterval(checkAndResetMissions, 60000); // Check every minute
+            
+            // PERBAIKAN: Set interval untuk sinkronisasi dengan admin (diperlambat menjadi 2 menit)
+            setInterval(async () => {
+                if (isLoggedIn) {
+                    await syncWithAdmin();
+                    await checkTransactionStatus();
+                    await checkNewMessages();
+                }
+            }, 120000); // Check every 2 minutes instead of 60
+        }
+
+        // Inisialisasi halaman saat pertama kali dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            // Periksa status maintenance terlebih dahulu
+            checkMaintenanceStatus().then(isMaintenance => {
+                if (!isMaintenance) {
+                    // Lanjutkan dengan inisialisasi normal
+                    initializeApp();
+                }
+            });
+        });
+    </script>
+    
+    <!-- Monetag SDK Integration -->
+    <script src='//jagnaimsee.net/vignette.min.js' data-zone='9373349' data-sdk='show_9373349'></script>
+    
+    <!-- Footer -->
+    <footer class="bg-light text-center py-3 mt-5">
+        <p class="mb-0">&copy; 2023 VimateCash. All rights reserved.</p>
+        <a href="admin.html" class="text-decoration-none text-muted">Admin Panel</a>
+    </footer>
+</body>
+</html>
